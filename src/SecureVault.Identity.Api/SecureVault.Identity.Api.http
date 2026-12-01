@@ -1,0 +1,53 @@
+@host = http://localhost:5080
+
+### 1. Реєстрація
+POST {{host}}/api/auth/register
+Content-Type: application/json
+
+{
+  "username": "kaliy_6",
+  "password": "Str0ng-Vault-Pass!"
+}
+
+### 2. Вхід (скопіюйте accessToken і refreshToken із відповіді)
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "kaliy_6",
+  "password": "Str0ng-Vault-Pass!"
+}
+
+### 3. Поточний користувач (підставте access-токен)
+GET {{host}}/api/auth/me
+Authorization: Bearer <ACCESS_TOKEN>
+
+### 4. Оновлення сеансу
+POST {{host}}/api/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "<REFRESH_TOKEN>"
+}
+
+### 5. Увімкнути MFA (TOTP)
+POST {{host}}/api/auth/mfa/enable
+Authorization: Bearer <ACCESS_TOKEN>
+
+### 6. Вихід
+POST {{host}}/api/auth/logout
+Authorization: Bearer <ACCESS_TOKEN>
+Content-Type: application/json
+
+{
+  "refreshToken": "<REFRESH_TOKEN>"
+}
+
+### Негативний: невірний пароль -> 401, однакова помилка (T-18)
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "kaliy_6",
+  "password": "wrong-password"
+}

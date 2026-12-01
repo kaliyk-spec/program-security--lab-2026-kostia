@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>SecureVault.Identity.Domain</RootNamespace>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+
+  <!-- Domain не має зовнішніх залежностей, окрім SharedKernel (project_policy, анти-патерн 2). -->
+  <ItemGroup>
+    <ProjectReference Include="..\SecureVault.SharedKernel\SecureVault.SharedKernel.csproj" />
+  </ItemGroup>
+
+</Project>

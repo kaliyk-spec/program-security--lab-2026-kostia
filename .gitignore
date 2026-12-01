@@ -1,0 +1,13 @@
+# .NET build artifacts
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+*.user
+
+# Rider
+.idea/
+
+# Test results
+[Tt]est[Rr]esults/
+*.trx

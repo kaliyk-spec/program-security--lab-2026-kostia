@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="FluentAssertions" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\SecureVault.Identity.Domain\SecureVault.Identity.Domain.csproj" />
+    <ProjectReference Include="..\..\src\SecureVault.Identity.Application\SecureVault.Identity.Application.csproj" />
+    <ProjectReference Include="..\..\src\SecureVault.Identity.Infrastructure\SecureVault.Identity.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>
