@@ -20,5 +20,8 @@ public sealed class ConsoleAuthAuditLogger : IAuthAuditLogger
     public void AccountLocked(Guid userId, Guid byAdministrator)
         => Write($"ACCOUNT_LOCKED user={userId} by={byAdministrator}");
 
+    public void AccountUnlocked(Guid userId, Guid byAdministrator)
+        => Write($"ACCOUNT_UNLOCKED user={userId} by={byAdministrator}");
+
     public void LoggedOut(Guid userId) => Write($"LOGOUT user={userId}");
 }

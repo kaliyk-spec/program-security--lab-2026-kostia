@@ -1,0 +1,23 @@
+{
+  "version": 2,
+  "dependencies": {
+    "net8.0": {
+      "securevault.identity.domain": {
+        "type": "Project",
+        "dependencies": {
+          "SecureVault.SharedKernel": "[1.0.0, )"
+        }
+      },
+      "securevault.sharedkernel": {
+        "type": "Project"
+      },
+      "securevault.vault.domain": {
+        "type": "Project",
+        "dependencies": {
+          "SecureVault.Identity.Domain": "[1.0.0, )",
+          "SecureVault.SharedKernel": "[1.0.0, )"
+        }
+      }
+    }
+  }
+}

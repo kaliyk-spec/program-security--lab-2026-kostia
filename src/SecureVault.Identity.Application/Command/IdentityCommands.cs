@@ -17,3 +17,6 @@ public sealed record EnableMfaAC(Guid UserId);
 
 /// <summary>Адміністративне блокування облікового запису.</summary>
 public sealed record LockAccountAC(Guid TargetUserId, Guid AdministratorId);
+
+/// <summary>Адміністративне розблокування облікового запису.</summary>
+public sealed record UnlockAccountAC(Guid TargetUserId, Guid AdministratorId);

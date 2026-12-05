@@ -84,6 +84,7 @@ public sealed class LoginUCTests
         public void LoginFailed(string username) { }
         public void UserRegistered(Guid userId) { }
         public void AccountLocked(Guid userId, Guid byAdministrator) { }
+        public void AccountUnlocked(Guid userId, Guid byAdministrator) { }
         public void LoggedOut(Guid userId) { }
     }
 }

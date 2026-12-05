@@ -68,3 +68,30 @@ public sealed class WeakPasswordException : AIdentityException
     {
     }
 }
+
+/// <summary>Операція доступна лише ролі Administrator (RBAC, T-14).</summary>
+public sealed class AdministratorRequiredException : AIdentityException
+{
+    public AdministratorRequiredException()
+        : base(IdentityExceptionRegistry.AdministratorRequired, "Операція доступна лише адміністратору.")
+    {
+    }
+}
+
+/// <summary>Адміністратор намагається заблокувати сам себе.</summary>
+public sealed class CannotLockSelfException : AIdentityException
+{
+    public CannotLockSelfException()
+        : base(IdentityExceptionRegistry.CannotLockSelf, "Неможливо заблокувати власний обліковий запис.")
+    {
+    }
+}
+
+/// <summary>Цільовий обліковий запис не знайдено.</summary>
+public sealed class AccountNotFoundException : AIdentityException
+{
+    public AccountNotFoundException()
+        : base(IdentityExceptionRegistry.AccountNotFound, "Обліковий запис не знайдено.")
+    {
+    }
+}

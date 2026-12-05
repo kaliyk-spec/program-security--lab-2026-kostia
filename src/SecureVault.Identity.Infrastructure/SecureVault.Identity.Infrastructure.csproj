@@ -12,6 +12,8 @@
   <ItemGroup>
     <ProjectReference Include="..\SecureVault.Identity.Application\SecureVault.Identity.Application.csproj" />
     <ProjectReference Include="..\SecureVault.Identity.Domain\SecureVault.Identity.Domain.csproj" />
+    <!-- Спільні механізми цілісності (HKDF, HMAC запису I-4, репозиторій з перевіркою). -->
+    <ProjectReference Include="..\Infrastructure\Infrastructure.csproj" />
   </ItemGroup>
 
   <ItemGroup>

@@ -114,6 +114,61 @@ public sealed class AesGcmEnvelopeCipher
         }
     }
 
+    /// <summary>
+    /// Key rotation (crypto_strategy.md §5): unwraps the DEK with the KEK of <c>data.KeyVersion</c> and wraps it
+    /// with the KEK of <paramref name="targetKeyVersion"/> under a fresh nonce. The payload is never decrypted;
+    /// <c>Ciphertext</c>, <c>Nonce</c> and <c>Tag</c> are returned unchanged.
+    /// </summary>
+    /// <param name="data">Stored envelope.</param>
+    /// <param name="secretId">Secret id of the record (part of the DEK AAD).</param>
+    /// <param name="targetKeyVersion">Master key version to wrap the DEK with.</param>
+    /// <returns>Envelope with the re-wrapped DEK, or <paramref name="data"/> if it already uses the target version.</returns>
+    /// <exception cref="IntegrityViolationException">Wrapped DEK was modified or belongs to another record.</exception>
+    /// <exception cref="MasterKeyException">Source or target key version is unknown.</exception>
+    public EnvelopeCiphertext RewrapDataKey(EnvelopeCiphertext data, Guid secretId, int targetKeyVersion)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        if (data.KeyVersion == targetKeyVersion)
+        {
+            return data;
+        }
+
+        byte[] oldKek = _keys.GetKey(IntegrityKeyPurpose.VaultKek, data.KeyVersion);
+        byte[] newKek = _keys.GetKey(IntegrityKeyPurpose.VaultKek, targetKeyVersion);
+        byte[] dek = new byte[DekSizeBytes];
+        try
+        {
+            using (var oldAes = new AesGcm(oldKek, TagSizeBytes))
+            {
+                oldAes.Decrypt(data.DekNonce, data.WrappedDek, data.DekTag, dek, DekAad(secretId, data.KeyVersion));
+            }
+
+            byte[] dekNonce = RandomNumberGenerator.GetBytes(NonceSizeBytes);
+            byte[] wrappedDek = new byte[DekSizeBytes];
+            byte[] dekTag = new byte[TagSizeBytes];
+            using (var newAes = new AesGcm(newKek, TagSizeBytes))
+            {
+                newAes.Encrypt(dekNonce, dek, wrappedDek, dekTag, DekAad(secretId, targetKeyVersion));
+            }
+
+            return data with { WrappedDek = wrappedDek, DekNonce = dekNonce, DekTag = dekTag, KeyVersion = targetKeyVersion };
+        }
+        catch (CryptographicException ex)
+        {
+            throw new IntegrityViolationException(IntegritySubject.SecretPayload, innerException: ex);
+        }
+        catch (ArgumentException ex)
+        {
+            throw new IntegrityViolationException(IntegritySubject.SecretPayload, innerException: ex);
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(dek);
+            CryptographicOperations.ZeroMemory(oldKek);
+            CryptographicOperations.ZeroMemory(newKek);
+        }
+    }
+
     private static byte[] PayloadAad(Guid secretId, Guid ownerId) =>
         new CanonicalEncoder("SVS.Vault.payload.v1").AddGuid(secretId).AddGuid(ownerId).ToArray();
 

@@ -17,4 +17,34 @@ public enum InfrastructureExceptionRegistry
 
     /// <summary>Integrity / authenticity verification of protected data failed.</summary>
     IntegrityViolation = 10,
+
+    /// <summary>License file is too large, not valid JSON or misses mandatory fields (checked after the signature).</summary>
+    LicenseMalformed = 20,
+
+    /// <summary>License is issued for another product.</summary>
+    LicenseProductMismatch = 21,
+
+    /// <summary>License is bound to another installation.</summary>
+    LicenseInstallationMismatch = 22,
+
+    /// <summary>License issue date is in the future (wrong clock or rolled-back time).</summary>
+    LicenseNotYetValid = 23,
+
+    /// <summary>A license path is configured, but the license or signature file is absent.</summary>
+    LicenseFileMissing = 24,
+
+    /// <summary>Requested feature is not included in the effective license.</summary>
+    LicenseFeatureNotAvailable = 25,
+
+    /// <summary>Number of user accounts reached the license limit.</summary>
+    LicenseUserLimitReached = 26,
+
+    /// <summary>Release manifest is not valid JSON or misses mandatory fields (checked after the signature).</summary>
+    ReleaseManifestMalformed = 30,
+
+    /// <summary>Release manifest describes another product.</summary>
+    ReleaseProductMismatch = 31,
+
+    /// <summary>Release version is not newer than the installed one (rollback / downgrade attack).</summary>
+    ReleaseDowngrade = 32,
 }

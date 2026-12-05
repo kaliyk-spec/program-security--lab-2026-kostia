@@ -16,7 +16,16 @@ public abstract class AVaultServiceException : Exception
     /// <param name="code">Повний код у форматі SVS.&lt;Сегмент&gt;.&lt;Код&gt;.</param>
     /// <param name="message">Технічне повідомлення (не призначене для клієнта).</param>
     protected AVaultServiceException(string segment, string code, string message)
-        : base(message)
+        : this(segment, code, message, null)
+    {
+    }
+
+    /// <param name="segment">Сегмент винятку.</param>
+    /// <param name="code">Повний код у форматі SVS.&lt;Сегмент&gt;.&lt;Код&gt;.</param>
+    /// <param name="message">Технічне повідомлення (не призначене для клієнта).</param>
+    /// <param name="innerException">Початковий виняток бібліотеки, якщо є (напр. <c>CryptographicException</c>).</param>
+    protected AVaultServiceException(string segment, string code, string message, Exception? innerException)
+        : base(message, innerException)
     {
         Segment = segment;
         Code = code;

@@ -1,0 +1,11 @@
+{
+  "licenseId": "7f3c2a9e-4b1d-4e8a-9c6f-2d5e8b1a0c47",
+  "productId": "SecureVault.Service",
+  "licensee": "KBZI-23-1 Kaliy Kostia",
+  "edition": "Pro",
+  "issuedAt": "2026-12-03T00:00:00Z",
+  "expiresAt": "2099-12-03T00:00:00Z",
+  "maxUsers": 50,
+  "features": ["audit.export", "keys.rotation"],
+  "installationId": null
+}

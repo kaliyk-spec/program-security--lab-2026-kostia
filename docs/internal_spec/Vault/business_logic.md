@@ -19,8 +19,8 @@
 
 | Entity | Basic Fields | Description | Invariants |
 |---|---|---|---|
-| `SecretItem` *(Aggregate Root)* | `SecretIdVO id`, `SecretNameVO name`, `EncryptedDataVO encryptedPayload`, `SecretStatusVO status`, `DateTime createdAtUtc`, `DateTime? expiresAtUtc` | Головна сутність для збереження і контролю життєвого циклу секрету. | - `id` іммутабельний.<br>- `encryptedPayload` обов'язковий і ніколи не містить відкритих даних.<br>- Створюється виключно у статусі `ACTIVE`.<br>- Переходи між статусами можливі виключно за матрицею переходів через виклик доменних політик.<br>- Якщо `expiresAtUtc` задано, воно повинно бути строго пізніше `createdAtUtc`. |
-| `AuditLog` *(internal Entity — owned by Vault aggregate flow)* | `AuditIdVO id`, `SecretIdVO secretId`, `AuditActionVO action`, `DateTime performedAtUtc` | Незмінний запис про факт виконання операції над секретом. | - Іммутабельний: поля ініціалізуються один раз і не змінюються.<br>- `performedAtUtc` фіксується за системним UTC-часом події.<br>- Заборонено видаляти або модифікувати існуючі записи (append-only). |
+| `SecretItem` *(Aggregate Root)* | `SecretIdVO id`, `UserIdVO ownerId`, `SecretNameVO name`, `EncryptedDataVO encryptedPayload`, `SecretStatusVO status`, `DateTime createdAtUtc`, `DateTime? expiresAtUtc` | Головна сутність для збереження і контролю життєвого циклу секрету. | - `id` іммутабельний.<br>- `encryptedPayload` обов'язковий і ніколи не містить відкритих даних.<br>- Створюється виключно у статусі `ACTIVE`.<br>- Переходи між статусами можливі виключно за матрицею переходів через виклик доменних політик.<br>- Якщо `expiresAtUtc` задано, воно повинно бути строго пізніше `createdAtUtc`.<br>- `ownerId`, `status`, `expiresAtUtc`, `KeyVersion` захищені HMAC запису (I-2, `integrity_strategy.md`); MAC перераховується при кожній їх зміні й перевіряється при кожному завантаженні. |
+| `AuditLog` *(internal Entity — owned by Vault aggregate flow)* | `long sequence`, `AuditIdVO id`, `SecretIdVO? secretId`, `actor` (UserId / `SYSTEM`), `AuditActionVO action`, `result`, `DateTime performedAtUtc`, `correlationId` | Незмінний запис про факт виконання операції над секретом. | - Іммутабельний: поля ініціалізуються один раз і не змінюються.<br>- `performedAtUtc` фіксується за системним UTC-часом події.<br>- Заборонено видаляти або модифікувати існуючі записи (append-only).<br>- `sequence` без пропусків; кожен запис має MAC HMAC-ланцюжка (I-3, `integrity_strategy.md`). |
 
 ---
 
@@ -47,7 +47,7 @@
 |---|---|---|
 | `SecretIdVO` / `AuditIdVO` | Типізовані UUID-ідентифікатори сутностей (розширюють `AEntityIdVO`). | - Іммутабельний.<br>- Валідний GUID (не `Guid.Empty`). |
 | `SecretNameVO` | Читабельна назва секрету для ідентифікації користувачем. | - Іммутабельний.<br>- Довжина: від 3 до 100 символів.<br>- Дозволені тільки символи `a-z`, `A-Z`, `0-9`, `-`, `_`, `.`. |
-| `EncryptedDataVO` | Інкапсулює шифротекст, ініціалізаційний вектор (IV) та алгоритм. | - Іммутабельний.<br>- `Ciphertext` не може бути порожнім.<br>- `IV` (Initialization Vector) має точний фіксований розмір (напр., 16 байт для AES). |
+| `EncryptedDataVO` | Інкапсулює результат envelope-шифрування AES-256-GCM: `Ciphertext`, `Nonce`, `Tag`, `WrappedDek`, `DekNonce`, `DekTag`, `KeyVersion`, `Algorithm`, `FormatVersion` (див. `crypto_strategy.md`, розд. 6). | - Іммутабельний.<br>- `Ciphertext` не може бути порожнім.<br>- `Nonce` і `DekNonce` — рівно 12 байт; `Tag` і `DekTag` — рівно 16 байт; `WrappedDek` — рівно 32 байти.<br>- `KeyVersion` > 0.<br>- `Algorithm` = `AES-256-GCM`.<br>- `ToString()` не розкриває вмісту полів. |
 | `SecretStatusVO` | Обгортає енум `SecretStatus` (`ACTIVE`, `REVOKED`, `EXPIRED`). | - Іммутабельний.<br>- Стан відповідає валідному значенню з доменного енума. |
 | `AuditActionVO` | Типізоване позначення виконаної дії (`STORED`, `ACCESSED`, `REVOKED`, `ROTATED`). | - Іммутабельний.<br>- Значення обмежене допустимим переліком доменних дій аудиту. |
 
@@ -97,7 +97,7 @@
 | Area | Commands |
 |---|---|
 | Управління секретами | `StoreSecretAC`, `RevokeSecretAC`, `UpdateSecretPayloadAC` |
-| Технічні / Системні | `MarkSecretsAsExpiredAC` |
+| Технічні / Системні | `MarkSecretsAsExpiredAC`, `RewrapDataKeysAC` (перешифрування DEK при ротації майстер-ключа), `VerifyAuditChainAC` (щоденна перевірка HMAC-ланцюжка аудиту) |
 
 **Queries (`AQ`):**
 
@@ -111,13 +111,15 @@
 ## Infrastructure
 
 ### Outsource Contracts (Domain Interfaces)
-- `ICryptoProvider`: абстракція над алгоритмом шифрування (напр., AES-256-GCM). Реалізується в `Infrastructure/Cryptography`.
+- `ICryptoProvider`: абстракція над AES-256-GCM з envelope encryption (`Encrypt`, `Decrypt`, `RewrapDataKey`); AAD — `SecretId` + `OwnerId`. Реалізується в `Infrastructure/Cryptography`; ключі — через `IMasterKeyStore`. Деталі — `crypto_strategy.md`.
 - `ISecretRepository`: контракт персистенсу для збереження та завантаження сутності `SecretItem`.
 - `IAuditLogRepository`: контракт збереження аудит-записів (append-only).
+- Контроль цілісності записів (I-2, I-3) — `Infrastructure/Cryptography/Integrity`, див. `integrity_strategy.md`.
 
 ### Persistence (EF Core)
 - `SecretItemConfiguration` — мапінг `SecretItem`:
     - `Id` конвертується у первинний ключ GUID.
-    - `EncryptedDataVO` розбивається на окремі стовпці (`Ciphertext`, `IV`).
+    - `EncryptedDataVO` розбивається на окремі стовпці (`Ciphertext`, `Nonce`, `Tag`, `WrappedDek`, `DekNonce`, `DekTag`, `KeyVersion`, `Algorithm`, `FormatVersion`); індекс за `KeyVersion` для ротації.
     - Статус зберігається рядком або типізованим int.
-- `AuditLogConfiguration` — мапінг таблиці журналу подій. 
+    - Стовпці `IntegrityMac` (32 байти) та `MacKeyVersion` (I-2).
+- `AuditLogConfiguration` — мапінг таблиці журналу подій; унікальний індекс за `Sequence`, стовпці `ChainMac`, `MacKeyVersion` (I-3).

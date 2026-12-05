@@ -17,6 +17,15 @@ public enum IntegritySubject
 
     /// <summary>Identity account record MAC, I-4.</summary>
     AccountRecord,
+
+    /// <summary>License file RSA-PSS signature, I-11.</summary>
+    License,
+
+    /// <summary>Release manifest signature or package SHA-256, I-8.</summary>
+    ReleaseArtifact,
+
+    /// <summary>Executing assembly image or runtime environment: self-integrity / anti-tamper (AT-1…AT-4, anti_tamper_strategy.md).</summary>
+    RuntimeImage,
 }
 
 /// <summary>

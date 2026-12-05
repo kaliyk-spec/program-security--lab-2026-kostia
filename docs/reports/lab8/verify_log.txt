@@ -1,0 +1,8 @@
+$ openssl dgst -sha256 -verify public.pem -signature license.sig -sigopt rsa_padding_mode:pss -sigopt rsa_pss_saltlen:auto license.json
+Verified OK
+
+# license_tampered.json: expiresAt 2027-12-03 -> 2099-12-03, license.sig unchanged
+$ openssl dgst -sha256 -verify public.pem -signature license.sig -sigopt rsa_padding_mode:pss -sigopt rsa_pss_saltlen:auto license_tampered.json
+4057EF1E517F0000:error:02000068:rsa routines:RSA_verify_PKCS1_PSS_mgf1:bad signature:../crypto/rsa/rsa_pss.c:132:
+4057EF1E517F0000:error:1C880004:Provider routines:rsa_verify:RSA lib:../providers/implementations/signature/rsa_sig.c:815:
+Verification failure

@@ -12,6 +12,7 @@ namespace SecureVault.Infrastructure.Cryptography.Integrity;
 /// <param name="Result">Operation result.</param>
 /// <param name="PerformedAtUtc">UTC time.</param>
 /// <param name="CorrelationId">Request correlation id.</param>
+/// <param name="ReasonCode">Denial reason (e.g. <c>SVS.VAULT.1</c>, <c>SVS.INF.10</c>), if any.</param>
 public sealed record AuditEntryFields(
     long Sequence,
     Guid AuditId,
@@ -20,7 +21,8 @@ public sealed record AuditEntryFields(
     string Action,
     string Result,
     DateTime PerformedAtUtc,
-    string CorrelationId);
+    string CorrelationId,
+    string? ReasonCode = null);
 
 /// <summary>Audit record with its chain MAC as stored in the DB.</summary>
 /// <param name="Entry">Record fields.</param>
@@ -38,7 +40,7 @@ public sealed record AuditChainCheckpoint(long Sequence, byte[] Mac);
 /// </summary>
 public sealed class AuditChainIntegrity
 {
-    private const string DomainLabel = "SVS.Audit.Entry.v1";
+    private const string DomainLabel = "SVS.Audit.Entry.v2"; // v2: ReasonCode is covered by the MAC
     private readonly IIntegrityKeyProvider _keys;
 
     /// <summary>Creates the service.</summary>
@@ -116,6 +118,8 @@ public sealed class AuditChainIntegrity
             .AddString(entry.Result)
             .AddUtc(entry.PerformedAtUtc)
             .AddString(entry.CorrelationId)
+            .AddBool(entry.ReasonCode is not null)
+            .AddString(entry.ReasonCode ?? string.Empty)
             .ToArray();
         return HmacComputer.Compute(_keys, IntegrityKeyPurpose.AuditChain, version, data);
     }

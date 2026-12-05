@@ -51,3 +51,32 @@ Content-Type: application/json
   "username": "kaliy_6",
   "password": "wrong-password"
 }
+
+### ===== ЛР №5: керування доступом =====
+### Негативний: звичайний користувач викликає адмін-ендпоінт напряму (в обхід CLI) -> 403 (T-14)
+POST {{host}}/api/admin/users/00000000-0000-0000-0000-000000000001/lock
+Authorization: Bearer <ACCESS_TOKEN_ROLE_USER>
+
+### Негативний: запит без токена до адмін-ендпоінта -> 401
+POST {{host}}/api/admin/users/00000000-0000-0000-0000-000000000001/lock
+
+### Адміністратор блокує користувача -> 204 (токен адміністратора; роль призначається поза API)
+POST {{host}}/api/admin/users/<USER_ID>/lock
+Authorization: Bearer <ACCESS_TOKEN_ROLE_ADMINISTRATOR>
+
+### Негативний: адміністратор блокує сам себе -> 409 SVS.IDN.9
+POST {{host}}/api/admin/users/<ADMIN_ID>/lock
+Authorization: Bearer <ACCESS_TOKEN_ROLE_ADMINISTRATOR>
+
+### Негативний: заблокований користувач із ще чинним access-токеном -> 401 SVS.IDN.5 (SP-7.2.8)
+GET {{host}}/api/auth/me
+Authorization: Bearer <ACCESS_TOKEN_OF_LOCKED_USER>
+
+### Адміністратор розблоковує користувача -> 204
+POST {{host}}/api/admin/users/<USER_ID>/unlock
+Authorization: Bearer <ACCESS_TOKEN_ROLE_ADMINISTRATOR>
+
+
+### Стан ліцензії (роль Administrator)
+GET {{host}}/api/license
+Authorization: Bearer <ACCESS_TOKEN>

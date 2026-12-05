@@ -1,0 +1,11 @@
+{
+  "licenseId": "00000000-0000-0000-0000-000000000000",
+  "productId": "SecureVault.Service",
+  "licensee": "Organization name",
+  "edition": "Pro",
+  "issuedAt": "2026-12-03T00:00:00Z",
+  "expiresAt": "2027-12-03T00:00:00Z",
+  "maxUsers": 50,
+  "features": ["audit.export", "keys.rotation"],
+  "installationId": null
+}

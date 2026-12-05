@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using SecureVault.Identity.Api.Model;
 using SecureVault.Identity.Application.Command;
 using SecureVault.Identity.Application.UseCase;
+using SecureVault.Infrastructure.Licensing;
 
 namespace SecureVault.Identity.Api.Controllers;
 
@@ -17,8 +18,11 @@ public sealed class AuthController : ControllerBase
     public async Task<IActionResult> Register(
         [FromBody] RegisterRequest request,
         [FromServices] RegisterUserUC useCase,
+        [FromServices] LicenseGuard license,
         CancellationToken ct)
     {
+        // Ліміт облікових записів поточної ліцензії (Community — 5); перевірка на сервері (SVS.INF.26).
+        await license.EnsureUserSeatAvailableAsync(ct);
         var profile = await useCase.ExecuteAsync(new RegisterUserAC(request.Username, request.Password), ct);
         return StatusCode(StatusCodes.Status201Created, profile);
     }

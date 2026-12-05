@@ -25,5 +25,7 @@ public interface IAuthAuditLogger
 
     void AccountLocked(Guid userId, Guid byAdministrator);
 
+    void AccountUnlocked(Guid userId, Guid byAdministrator);
+
     void LoggedOut(Guid userId);
 }

@@ -71,7 +71,7 @@ src/
 │       ├── Dto/              # Вхідні/вихідні моделі даних (SecretMetadataDTO)
 │       └── Exception/        # Винятки рівня застосунку
 │
-├── Domain/                   # Чиста бізнес-логіка (без зовнішніх бібліотек)
+├── Domain/                   # бізнес-логіка (без зовнішніх бібліотек)
 │   ├── SharedKernel/         # Базові доменні абстракції
 │   │   ├── Abstracts/        # AEntity, AValueObject, ADomainEvent, AServiceException
 │   │   ├── Contract/         # Інтерфейси фундаментальних елементів

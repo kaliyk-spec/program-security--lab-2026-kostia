@@ -11,3 +11,8 @@ obj/
 # Test results
 [Tt]est[Rr]esults/
 *.trx
+
+# Licensing / release signing: private keys never in the repository (SP-6.10)
+*private*.pem
+*.key
+*.pfx

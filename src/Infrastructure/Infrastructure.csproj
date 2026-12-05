@@ -4,4 +4,8 @@
     <AssemblyName>SecureVault.Infrastructure</AssemblyName>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
   </PropertyGroup>
+  <!-- Infrastructure implements domain contracts (ICryptoProvider); Domain never references Infrastructure. -->
+  <ItemGroup>
+    <ProjectReference Include="..\SecureVault.Vault.Domain\SecureVault.Vault.Domain.csproj" />
+  </ItemGroup>
 </Project>

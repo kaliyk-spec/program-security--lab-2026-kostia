@@ -15,5 +15,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\Infrastructure\Infrastructure.csproj" />
+    <!-- End-to-end integrity scenarios run the real Vault use cases over the integrity-protected repositories. -->
+    <ProjectReference Include="..\..\src\SecureVault.Vault.Application\SecureVault.Vault.Application.csproj" />
   </ItemGroup>
 </Project>

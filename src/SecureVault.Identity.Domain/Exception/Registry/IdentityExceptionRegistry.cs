@@ -16,4 +16,13 @@ public static class IdentityExceptionRegistry
     public const string AccountLocked = "SVS.IDN.5";
     public const string InvalidTotpCode = "SVS.IDN.6";
     public const string WeakPassword = "SVS.IDN.7";
+
+    /// <summary>Операція вимагає ролі Administrator (ЛР №5, access_control.md, O14–O15).</summary>
+    public const string AdministratorRequired = "SVS.IDN.8";
+
+    /// <summary>Адміністратор не може заблокувати власний обліковий запис.</summary>
+    public const string CannotLockSelf = "SVS.IDN.9";
+
+    /// <summary>Цільовий обліковий запис не існує.</summary>
+    public const string AccountNotFound = "SVS.IDN.10";
 }

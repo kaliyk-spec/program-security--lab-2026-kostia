@@ -26,4 +26,16 @@ public sealed class AdminController : ControllerBase
         await useCase.ExecuteAsync(new LockAccountAC(userId, administratorId), ct);
         return NoContent();
     }
+
+    /// <summary>Розблокувати обліковий запис користувача.</summary>
+    [HttpPost("users/{userId:guid}/unlock")]
+    public async Task<IActionResult> Unlock(
+        Guid userId,
+        [FromServices] UnlockAccountUC useCase,
+        CancellationToken ct)
+    {
+        var administratorId = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        await useCase.ExecuteAsync(new UnlockAccountAC(userId, administratorId), ct);
+        return NoContent();
+    }
 }

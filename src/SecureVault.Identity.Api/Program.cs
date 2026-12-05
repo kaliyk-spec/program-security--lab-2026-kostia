@@ -40,6 +40,8 @@ var app = builder.Build();
 app.UseMiddleware<ExceptionHandlingMiddleware>();
 
 app.UseAuthentication();
+// Статус блокування перевіряється при КОЖНОМУ запиті, а не лише при видачі токена (SP-7.2.8, T-21).
+app.UseMiddleware<ActiveAccountMiddleware>();
 app.UseAuthorization();
 app.MapControllers();
 
